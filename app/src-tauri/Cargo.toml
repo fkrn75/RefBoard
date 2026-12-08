@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.2.0"
+version = "0.2.1"
 description = "RefBoard — PureRef 호환 레퍼런스 이미지 보드"
 authors = ["fkrn75"]
 license = ""
