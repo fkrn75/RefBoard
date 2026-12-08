@@ -35,6 +35,7 @@ import { MODAL_Z_INDEX } from './constants'
 import { createFocusTrap, type FocusTrap } from './modal'
 import { getRenderSettings, setPixelated } from './render-settings'
 import { isDesktop } from './tauri-bridge'
+import { checkForUpdate, getAppVersion } from './updater'
 
 // 사용 설명서 상대경로. index.html과 같은 루트(dist)에 번들되므로 웹·데스크탑 공통으로 쓴다.
 // (데스크탑에서 별도 셸 오픈 브릿지가 필요하면 tauri-bridge.ts에 추가 후 이 상수를 교체할 것 — 이 배치에서는 미도입)
@@ -737,6 +738,25 @@ function renderGeneralTab(host: HTMLDivElement): void {
     window.open(MANUAL_URL, '_blank', 'noopener')
   })
   host.appendChild(manualBtn)
+
+  // --- 업데이트(데스크탑 전용) ---
+  if (isDesktop()) {
+    const updRow = document.createElement('div')
+    updRow.style.cssText = 'display:flex;align-items:center;gap:10px;padding-top:10px'
+    const updBtn = document.createElement('button')
+    updBtn.type = 'button'
+    updBtn.textContent = '업데이트 확인'
+    updBtn.style.cssText = secondaryButtonCss()
+    updBtn.addEventListener('click', () => void checkForUpdate(true))
+    const verLabel = document.createElement('span')
+    verLabel.style.cssText = 'font-size:12px;color:var(--rb-text-dim, #777)'
+    void getAppVersion().then((v) => {
+      if (v) verLabel.textContent = `현재 버전 ${v}`
+    })
+    updRow.appendChild(updBtn)
+    updRow.appendChild(verLabel)
+    host.appendChild(updRow)
+  }
 }
 
 // ---- 공통 키 입력 처리(캡처 단계) ----

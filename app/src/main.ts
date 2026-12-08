@@ -61,6 +61,7 @@ import { createShareIo } from './core/share-io'
 import { createActionDispatcher, type ActionMap } from './core/action-dispatcher'
 import { createPointerInput } from './core/pointer-input'
 import { getRenderSettings, onRenderSettingsChange } from './core/render-settings'
+import { initUpdater } from './core/updater'
 
 // 앱 진입점: Scene을 만들고 입력(선택/이동/변형/줌/팬/가져오기/단축키)을 배선한다.
 const host = document.getElementById('app') as HTMLElement
@@ -1913,6 +1914,14 @@ void (async () => {
     autosave.start() // 복구 처리 후 주기 저장 시작
   }
 })()
+
+// ---- 자동 업데이트(데스크탑 전용) ----
+// 새 버전을 백그라운드로 받아 두고, 동의하면 자동저장 후 설치·재시작한다. 웹에서는 no-op.
+initUpdater({
+  confirm: (title, message) => openConfirmDialog({ title, message, confirmLabel: '지금 설치', cancelLabel: '나중에' }),
+  toast: (msg, info) => showToast(msg, info),
+  beforeInstall: () => autosave.saveNow(),
+})
 
 // ---- OS 네이티브 파일 드롭(데스크탑 전용 · 4.2) ----
 // 웹 드롭(host 'drop')과 달리 Tauri는 실제 파일 절대경로를 준다. 경로로 읽어 이미지로 임포트.

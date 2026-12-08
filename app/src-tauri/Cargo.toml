@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.1.0"
+version = "0.2.0"
 description = "RefBoard — PureRef 호환 레퍼런스 이미지 보드"
 authors = ["fkrn75"]
 license = ""
@@ -26,6 +26,10 @@ tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 
-# 창 불투명도(set_window_opacity)용 Windows API. tauri가 이미 끌어온 windows 0.61.3을 재사용.
+# 창 불투명도(set_window_opacity)용 Windows API. tauri가 이미 끌어온 windows 0.62를 재사용(버전이 어긋나면 HWND 타입 불일치로 컴파일 실패).
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"

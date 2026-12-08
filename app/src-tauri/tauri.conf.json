@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "RefBoard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "com.refboard.app",
   "build": {
     "frontendDist": "../dist",
@@ -30,7 +30,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "publisher": "fkrn75",
     "copyright": "© 2026 fkrn75",
     "category": "Productivity",
@@ -45,6 +48,23 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVEQjZGN0IyNDkwQzBCRTEKUldUaEN3eEpzdmUyN1d4N2NKWXZxSGV2bGhVb0dOV2lEUUFreE0vMWFZTEIxT1FPZjg2ci92MDQK",
+      "endpoints": [
+        "https://github.com/fkrn75/RefBoard/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

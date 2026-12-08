@@ -33,6 +33,12 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![set_window_opacity])
         .setup(|app| {
+            // 자동 업데이트(GitHub Releases의 latest.json 확인) + 설치 후 재시작용 process 플러그인. 데스크탑 전용.
+            #[cfg(desktop)]
+            {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle().plugin(tauri_plugin_process::init())?;
+            }
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
