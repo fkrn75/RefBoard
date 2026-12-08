@@ -1,0 +1,59 @@
+# 데스크탑 릴리스 — v* 태그를 push하면 Windows 설치 파일(NSIS .exe + .msi)을 빌드해
+# GitHub Release에 올리고, 자동 업데이트용 latest.json(서명 포함)도 함께 올린다.
+# 설치된 앱은 https://github.com/fkrn75/RefBoard/releases/latest/download/latest.json 을 확인해 스스로 업데이트한다.
+#
+# 필요한 저장소 설정(Settings → Secrets and variables → Actions):
+#   secrets.TAURI_SIGNING_PRIVATE_KEY           업데이터 서명 개인키(~/.tauri/refboard-updater.key 내용)
+#   secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD  키 비밀번호(빈 비밀번호로 생성했으면 빈 값)
+#   vars.VITE_SUPABASE_URL / vars.VITE_SUPABASE_ANON_KEY   웹 공유 기능용 공개 키(app/.env와 동일)
+#
+# 사용: tauri.conf.json·package.json·Cargo.toml 버전을 올리고 커밋 → git tag v0.2.1 → git push origin v0.2.1
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+
+      - name: 의존성 설치
+        working-directory: app
+        run: npm ci
+
+      - name: 빌드 + 릴리스 업로드
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        with:
+          projectPath: app
+          tagName: v__VERSION__
+          releaseName: RefBoard v__VERSION__
+          releaseBody: '설치: RefBoard_x.y.z_x64-setup.exe 실행(관리자 권한 불필요). 이미 설치된 앱은 자동으로 업데이트를 알려 줍니다.'
+          releaseDraft: false
+          prerelease: false
+          # latest.json의 windows 항목을 NSIS(현재 사용자 설치 → 업데이트 시 UAC 없음)로 지정
+          updaterJsonPreferNsis: true
